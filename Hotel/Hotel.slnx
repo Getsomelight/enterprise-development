@@ -1,8 +1,15 @@
 <Solution>
-  <Project Path="src/Hotel.Api/Hotel.Api.csproj" />
-  <Project Path="src/Hotel.Domain/Hotel.Domain.csproj" />
-  <Project Path="src/Hotel.Contracts/Hotel.Contracts.csproj" />
-  <Project Path="src/Hotel.Application/Hotel.Application.csproj" />
-  <Project Path="src/Hotel.Infrastructure.InMemory/Hotel.Infrastructure.InMemory.csproj" />
-  <Project Path="tests/Hotel.Tests/Hotel.Tests.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/Hotel.AppHost/Hotel.AppHost.csproj" />
+    <Project Path="src/Hotel.Api/Hotel.Api.csproj" />
+    <Project Path="src/Hotel.Domain/Hotel.Domain.csproj" />
+    <Project Path="src/Hotel.Contracts/Hotel.Contracts.csproj" />
+    <Project Path="src/Hotel.Application/Hotel.Application.csproj" />
+    <Project Path="src/Hotel.Infrastructure.EfCore/Hotel.Infrastructure.EfCore.csproj" />
+    <Project Path="src/Hotel.ServiceDefaults/Hotel.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Hotel.Tests/Hotel.Tests.csproj" />
+    <Project Path="tests/Hotel.Infrastructure.InMemory/Hotel.Infrastructure.InMemory.csproj" />
+  </Folder>
 </Solution>
