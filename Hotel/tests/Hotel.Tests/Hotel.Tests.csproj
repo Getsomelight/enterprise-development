@@ -8,18 +8,18 @@
 		<IsTestProject>true</IsTestProject>
 	</PropertyGroup>
 	<ItemGroup>
+    	<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    	<PackageReference Include="xunit.v3" Version="3.2.2" />
+    	<PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<Using Include="Xunit" />
 	</ItemGroup>
 	<ItemGroup>
+ 	   <ProjectReference Include="../../src/Hotel.Domain/Hotel.Domain.csproj" />
+ 	   <ProjectReference Include="../../src/Hotel.Contracts/Hotel.Contracts.csproj" />
+  	   <ProjectReference Include="../../src/Hotel.Application/Hotel.Application.csproj" />
+   	   <ProjectReference Include="../Hotel.Infrastructure.InMemory/Hotel.Infrastructure.InMemory.csproj" />
 	</ItemGroup>
-</Project>    <ProjectReference Include="../Hotel.Infrastructure.InMemory/Hotel.Infrastructure.InMemory.csproj" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
-    <PackageReference Include="xunit.v3" Version="3.2.2" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
-    <ProjectReference Include="../../src/Hotel.Domain/Hotel.Domain.csproj" />
-    <ProjectReference Include="../../src/Hotel.Contracts/Hotel.Contracts.csproj" />
-    <ProjectReference Include="../../src/Hotel.Application/Hotel.Application.csproj" />
-    <ProjectReference Include="../Hotel.Infrastructure.InMemory/Hotel.Infrastructure.InMemory.csproj" />
+</Project>    
