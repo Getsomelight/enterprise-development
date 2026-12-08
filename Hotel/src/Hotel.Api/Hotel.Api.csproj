@@ -2,24 +2,27 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="13.6.5" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
     <Folder Include="Middleware\" />
+    <ProjectReference Include="..\Hotel.Domain\Hotel.Domain.csproj" />
+    <ProjectReference Include="..\Hotel.Contracts\Hotel.Contracts.csproj" />
+    <ProjectReference Include="..\Hotel.Application\Hotel.Application.csproj" />
+    <ProjectReference Include="..\Hotel.Infrastructure.EfCore\Hotel.Infrastructure.EfCore.csproj" />
+    <ProjectReference Include="..\Hotel.ServiceDefaults\Hotel.ServiceDefaults.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-	<ProjectReference Include="../../src/Hotel.Domain/Hotel.Domain.csproj" />
-	<ProjectReference Include="../../src/Hotel.Contracts/Hotel.Contracts.csproj" />
-	<ProjectReference Include="../../src/Hotel.Application/Hotel.Application.csproj" />
-	<ProjectReference Include="../../src/Hotel.Infrastructure.InMemory/Hotel.Infrastructure.InMemory.csproj" />
   </ItemGroup>
 
 </Project>
