@@ -14,9 +14,18 @@ public class HotelDbContextFactory : IDesignTimeDbContextFactory<HotelDbContext>
     /// </summary>
     public HotelDbContext CreateDbContext(string[] args)
     {
+        var connectionString =
+     Environment.GetEnvironmentVariable("ConnectionStrings__hotel");
+
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                "Не задана переменная окружения ConnectionStrings__hotel. " +
+                "Укажите строку подключения PostgreSQL для запуска EF Core Tools.");
+        }
+
         var options = new DbContextOptionsBuilder<HotelDbContext>()
-            .UseNpgsql(
-                "Host=localhost;Port=5432;Database=hotel;Username=postgres;Password=postgres")
+            .UseNpgsql(connectionString)
             .Options;
 
         return new HotelDbContext(options);

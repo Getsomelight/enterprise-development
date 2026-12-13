@@ -14,5 +14,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AspireUseCliBundle>true</AspireUseCliBundle>
+    <UserSecretsId>7ebdf66b-db5b-4138-9650-26b6e9629321</UserSecretsId>
   </PropertyGroup>
 </Project>
