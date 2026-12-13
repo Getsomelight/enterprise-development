@@ -13,7 +13,7 @@ public class BookingRepository(TestData data) : IBookingRepository
     public Task<IReadOnlyList<Booking>> GetAllAsync()
     {
         lock (_data.Bookings)
-            return Task.FromResult<IReadOnlyList<Booking>>(_data.Bookings.ToList());
+            return Task.FromResult<IReadOnlyList<Booking>>([.. _data.Bookings]);
     }
 
     public Task<Booking?> GetByIdAsync(int id)

@@ -24,8 +24,8 @@ public class ClientService(
     public async Task<IReadOnlyList<ClientDto>> GetAllAsync()
     {
         var clients = await _clientRepository.GetAllAsync();
-        return clients.OrderBy(client => client.FullName, StringComparer.Ordinal)
-            .Select(MapToDto).ToList();
+        return [.. clients.OrderBy(client => client.FullName, StringComparer.Ordinal)
+            .Select(MapToDto)];
     }
 
     public async Task<ClientDto?> GetByIdAsync(int id)
@@ -96,24 +96,23 @@ public class ClientService(
             throw new ValidationException("Указана неизвестная категория номера.");
 
         var bookings = await _bookingRepository.GetAllAsync();
-        return bookings
+        return [.. bookings
             .Where(booking => booking.Room.Type.Category == category)
             .Select(booking => booking.Client)
             .DistinctBy(client => client.Id)
             .OrderBy(client => client.FullName, StringComparer.Ordinal)
             .ThenBy(client => client.Id)
-            .Select(MapToDto)
-            .ToList();
+            .Select(MapToDto)];
     }
 
     public async Task<IReadOnlyList<TopClientSpendingDto>> GetTopSpendersAsync()
     {
         var bookings = await _bookingRepository.GetAllAsync();
-        return bookings
+        return [.. bookings
             .GroupBy(booking => booking.Client.Id)
             .Select(group => new
             {
-                Client = group.First().Client,
+                group.First().Client,
                 TotalSpent = group.Sum(booking => booking.Nights * booking.Room.Type.PricePerNight)
             })
             .OrderByDescending(result => result.TotalSpent)
@@ -124,8 +123,7 @@ public class ClientService(
             {
                 Client = MapToDto(result.Client),
                 TotalSpent = result.TotalSpent
-            })
-            .ToList();
+            })];
     }
 
     private static void ValidateClient(ClientEditDto request)

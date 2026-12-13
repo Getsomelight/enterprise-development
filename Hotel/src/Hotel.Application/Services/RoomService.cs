@@ -26,8 +26,8 @@ public class RoomService(
     public async Task<IReadOnlyList<RoomDto>> GetAllAsync()
     {
         var rooms = await _roomRepository.GetAllAsync();
-        return rooms.OrderBy(room => room.RoomNumber, StringComparer.Ordinal)
-            .Select(MapToDto).ToList();
+        return [.. rooms.OrderBy(room => room.RoomNumber, StringComparer.Ordinal)
+            .Select(MapToDto)];
     }
 
     public async Task<RoomDto?> GetByIdAsync(int id)
@@ -102,21 +102,20 @@ public class RoomService(
         var currentDate = date.Date;
         var bookings = await _bookingRepository.GetAllAsync();
 
-        return bookings
+        return [.. bookings
             .Where(booking => booking.CheckInDate.Date <= currentDate &&
                               booking.CheckInDate.Date.AddDays(booking.Nights) > currentDate)
             .Select(booking => booking.Room)
             .DistinctBy(room => room.Id)
             .OrderBy(room => room.RoomNumber, StringComparer.Ordinal)
-            .Select(MapToDto)
-            .ToList();
+            .Select(MapToDto)];
     }
 
     public async Task<IReadOnlyList<RoomBookingCountDto>> GetMostBookedAsync()
     {
         var bookings = await _bookingRepository.GetAllAsync();
 
-        return bookings
+        return [.. bookings
             .GroupBy(booking => booking.Room.Id)
             .Select(group => new RoomBookingCountDto
             {
@@ -126,8 +125,7 @@ public class RoomService(
             })
             .OrderByDescending(result => result.BookingCount)
             .ThenBy(result => result.RoomNumber, StringComparer.Ordinal)
-            .Take(5)
-            .ToList();
+            .Take(5)];
     }
 
     public async Task<IReadOnlyList<RoomBookingCountDto>> GetBookingCountsAsync()
@@ -135,15 +133,14 @@ public class RoomService(
         var rooms = await _roomRepository.GetAllAsync();
         var bookings = await _bookingRepository.GetAllAsync();
 
-        return rooms
+        return [.. rooms
             .OrderBy(room => room.RoomNumber, StringComparer.Ordinal)
             .Select(room => new RoomBookingCountDto
             {
                 RoomId = room.Id,
                 RoomNumber = room.RoomNumber,
                 BookingCount = bookings.Count(booking => booking.Room.Id == room.Id)
-            })
-            .ToList();
+            })];
     }
 
     private static void ValidateRoom(RoomEditDto request)

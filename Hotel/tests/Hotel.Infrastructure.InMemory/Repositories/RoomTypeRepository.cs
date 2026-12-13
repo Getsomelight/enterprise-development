@@ -13,7 +13,7 @@ public class RoomTypeRepository(TestData data) : IRoomTypeRepository
     public Task<IReadOnlyList<RoomType>> GetAllAsync()
     {
         lock (_data.RoomTypes)
-            return Task.FromResult<IReadOnlyList<RoomType>>(_data.RoomTypes.ToList());
+            return Task.FromResult<IReadOnlyList<RoomType>>([.. _data.RoomTypes]);
     }
 
     public Task<RoomType?> GetByIdAsync(int id)

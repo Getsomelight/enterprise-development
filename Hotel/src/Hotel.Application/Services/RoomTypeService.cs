@@ -24,7 +24,7 @@ public class RoomTypeService(
     public async Task<IReadOnlyList<RoomTypeDto>> GetAllAsync()
     {
         var roomTypes = await _repository.GetAllAsync();
-        return roomTypes.OrderBy(type => type.Id).Select(MapToDto).ToList();
+        return [.. roomTypes.OrderBy(type => type.Id).Select(MapToDto)];
     }
 
     public async Task<RoomTypeDto?> GetByIdAsync(int id)

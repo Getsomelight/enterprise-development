@@ -26,8 +26,8 @@ public class BookingService(
     public async Task<IReadOnlyList<BookingDto>> GetAllAsync()
     {
         var bookings = await _bookingRepository.GetAllAsync();
-        return bookings.OrderBy(booking => booking.CheckInDate)
-            .ThenBy(booking => booking.Id).Select(MapToDto).ToList();
+        return [.. bookings.OrderBy(booking => booking.CheckInDate)
+            .ThenBy(booking => booking.Id).Select(MapToDto)];
     }
 
     public async Task<BookingDto?> GetByIdAsync(int id)

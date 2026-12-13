@@ -13,7 +13,7 @@ public class ClientRepository(TestData data) : IClientRepository
     public Task<IReadOnlyList<Client>> GetAllAsync()
     {
         lock (_data.Clients)
-            return Task.FromResult<IReadOnlyList<Client>>(_data.Clients.ToList());
+            return Task.FromResult<IReadOnlyList<Client>>([.. _data.Clients]);
     }
 
     public Task<Client?> GetByIdAsync(int id)

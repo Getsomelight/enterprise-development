@@ -56,7 +56,7 @@ public class ServiceAnalyticsTests
 
         var result = await service.GetCurrentBookingsAsync(new DateTime(2025, 3, 10));
 
-        Assert.Equal(new[] { "101", "302" }, result.Select(room => room.RoomNumber));
+        Assert.Equal([ "101", "302" ], result.Select(room => room.RoomNumber));
     }
 
     /// <summary>
@@ -70,9 +70,9 @@ public class ServiceAnalyticsTests
         var result = await service.GetMostBookedAsync();
 
         Assert.Equal(5, result.Count);
-        Assert.Equal(new[] { "101", "102", "201", "202", "301" },
+        Assert.Equal([ "101", "102", "201", "202", "301" ],
             result.Select(room => room.RoomNumber));
-        Assert.Equal(new[] { 3, 2, 2, 1, 1 }, result.Select(room => room.BookingCount));
+        Assert.Equal([ 3, 2, 2, 1, 1 ], result.Select(room => room.BookingCount));
     }
 
     /// <summary>

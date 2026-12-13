@@ -29,7 +29,7 @@ public class ClientQueriesTests
         Assert.NotEmpty(result);
 
         var expectedOrder = result.OrderBy(c => c.FullName).Select(c => c.PassportNumber).ToList();
-        Assert.Equal(expectedOrder, result.Select(c => c.PassportNumber).ToList());
+        Assert.Equal(expectedOrder, [.. result.Select(c => c.PassportNumber)]);
 
         Assert.Contains(result, c => c.FullName == "Борисов Борис Борисович");
         Assert.Contains(result, c => c.FullName == "Волкова Виктория Владимировна");
