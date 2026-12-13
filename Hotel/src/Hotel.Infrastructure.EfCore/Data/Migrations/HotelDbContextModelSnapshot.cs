@@ -17,6 +17,7 @@ namespace Hotel.Infrastructure.EfCore.Data.Migrations;
 [DbContext(typeof(HotelDbContext))]
 public partial class HotelDbContextModelSnapshot : ModelSnapshot
 {
+    /// <inheritdoc />
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
         modelBuilder

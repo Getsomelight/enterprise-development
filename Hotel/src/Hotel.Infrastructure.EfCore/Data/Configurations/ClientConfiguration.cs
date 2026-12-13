@@ -10,6 +10,9 @@ namespace Hotel.Infrastructure.EfCore.Data.Configurations;
 /// </summary>
 public class ClientConfiguration : IEntityTypeConfiguration<Client>
 {
+    /// <summary>
+    /// Применяет настройки сопоставления клиента с таблицей базы данных.
+    /// </summary>
     public void Configure(EntityTypeBuilder<Client> builder)
     {
         builder.ToTable("Clients");

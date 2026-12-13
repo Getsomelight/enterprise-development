@@ -11,6 +11,9 @@ namespace Hotel.Infrastructure.EfCore.Data.Configurations;
 /// </summary>
 public class RoomTypeConfiguration : IEntityTypeConfiguration<RoomType>
 {
+    /// <summary>
+    /// Применяет настройки сопоставления типа номера с таблицей базы данных.
+    /// </summary>
     public void Configure(EntityTypeBuilder<RoomType> builder)
     {
         builder.ToTable("RoomTypes");

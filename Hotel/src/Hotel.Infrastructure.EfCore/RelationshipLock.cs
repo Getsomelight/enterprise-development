@@ -10,6 +10,7 @@ public sealed class RelationshipLock : IRelationshipLock
 {
     private readonly SemaphoreSlim _semaphore = new(1, 1);
 
+    /// <inheritdoc />
     public async Task<IDisposable> AcquireAsync()
     {
         await _semaphore.WaitAsync();

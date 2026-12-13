@@ -19,6 +19,7 @@ public class BookingRepository(HotelDbContext context) : IBookingRepository
                 .ThenInclude(room => room.Type);
     }
 
+    /// <inheritdoc />
     public async Task<IReadOnlyList<Booking>> GetAllAsync()
     {
         return await WithRelatedEntities()
@@ -26,12 +27,14 @@ public class BookingRepository(HotelDbContext context) : IBookingRepository
             .ToListAsync();
     }
 
+    /// <inheritdoc />
     public async Task<Booking?> GetByIdAsync(int id)
     {
         return await WithRelatedEntities()
             .FirstOrDefaultAsync(booking => booking.Id == id);
     }
 
+    /// <inheritdoc />
     public async Task<Booking> AddAsync(Booking booking)
     {
         context.Bookings.Add(booking);
@@ -39,6 +42,7 @@ public class BookingRepository(HotelDbContext context) : IBookingRepository
         return booking;
     }
 
+    /// <inheritdoc />
     public async Task<bool> UpdateAsync(Booking booking)
     {
         var existing = await context.Bookings.FindAsync(booking.Id);
@@ -54,6 +58,7 @@ public class BookingRepository(HotelDbContext context) : IBookingRepository
         return true;
     }
 
+    /// <inheritdoc />
     public async Task<bool> DeleteAsync(int id)
     {
         var booking = await context.Bookings.FindAsync(id);
@@ -65,12 +70,14 @@ public class BookingRepository(HotelDbContext context) : IBookingRepository
         return true;
     }
 
+    /// <inheritdoc />
     public async Task<bool> HasBookingsForClientAsync(int clientId)
     {
         return await context.Bookings
             .AnyAsync(booking => EF.Property<int>(booking, "ClientId") == clientId);
     }
 
+    /// <inheritdoc />
     public async Task<bool> HasBookingsForRoomAsync(int roomId)
     {
         return await context.Bookings

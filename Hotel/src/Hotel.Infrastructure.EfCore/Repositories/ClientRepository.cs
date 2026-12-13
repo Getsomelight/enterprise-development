@@ -10,6 +10,7 @@ namespace Hotel.Infrastructure.EfCore.Repositories;
 /// </summary>
 public class ClientRepository(HotelDbContext context) : IClientRepository
 {
+    /// <inheritdoc />
     public async Task<IReadOnlyList<Client>> GetAllAsync()
     {
         return await context.Clients
@@ -17,11 +18,13 @@ public class ClientRepository(HotelDbContext context) : IClientRepository
             .ToListAsync();
     }
 
+    /// <inheritdoc />
     public async Task<Client?> GetByIdAsync(int id)
     {
         return await context.Clients.FindAsync(id);
     }
 
+    /// <inheritdoc />
     public async Task<Client> AddAsync(Client client)
     {
         context.Clients.Add(client);
@@ -29,6 +32,7 @@ public class ClientRepository(HotelDbContext context) : IClientRepository
         return client;
     }
 
+    /// <inheritdoc />
     public async Task<bool> UpdateAsync(Client client)
     {
         var existing = await context.Clients.FindAsync(client.Id);
@@ -44,6 +48,7 @@ public class ClientRepository(HotelDbContext context) : IClientRepository
         return true;
     }
 
+    /// <inheritdoc />
     public async Task<bool> DeleteAsync(int id)
     {
         var client = await context.Clients.FindAsync(id);

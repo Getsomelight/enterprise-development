@@ -18,6 +18,7 @@ namespace Hotel.Infrastructure.EfCore.Data.Migrations;
 [Migration("20261208000000_Initial")]
 public partial class Initial
 {
+    /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
     {
         modelBuilder

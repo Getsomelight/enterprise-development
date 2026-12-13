@@ -11,6 +11,7 @@ namespace Hotel.Infrastructure.EfCore.Repositories;
 /// </summary>
 public class RoomRepository(HotelDbContext context) : IRoomRepository
 {
+    /// <inheritdoc />
     public async Task<IReadOnlyList<Room>> GetAllAsync()
     {
         return await context.Rooms
@@ -19,6 +20,7 @@ public class RoomRepository(HotelDbContext context) : IRoomRepository
             .ToListAsync();
     }
 
+    /// <inheritdoc />
     public async Task<Room?> GetByIdAsync(int id)
     {
         return await context.Rooms
@@ -26,6 +28,7 @@ public class RoomRepository(HotelDbContext context) : IRoomRepository
             .FirstOrDefaultAsync(room => room.Id == id);
     }
 
+    /// <inheritdoc />
     public async Task<Room> AddAsync(Room room)
     {
         context.Rooms.Add(room);
@@ -33,6 +36,7 @@ public class RoomRepository(HotelDbContext context) : IRoomRepository
         return room;
     }
 
+    /// <inheritdoc />
     public async Task<bool> UpdateAsync(Room room)
     {
         var existing = await context.Rooms.FindAsync(room.Id);
@@ -48,6 +52,7 @@ public class RoomRepository(HotelDbContext context) : IRoomRepository
         return true;
     }
 
+    /// <inheritdoc />
     public async Task<bool> DeleteAsync(int id)
     {
         var room = await context.Rooms.FindAsync(id);
@@ -59,6 +64,7 @@ public class RoomRepository(HotelDbContext context) : IRoomRepository
         return true;
     }
 
+    /// <inheritdoc />
     public async Task<bool> HasRoomsForTypeAsync(int roomTypeId)
     {
         return await context.Rooms

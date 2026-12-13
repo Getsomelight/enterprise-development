@@ -10,6 +10,9 @@ namespace Hotel.Infrastructure.EfCore.Data.Configurations;
 /// </summary>
 public class BookingConfiguration : IEntityTypeConfiguration<Booking>
 {
+    /// <summary>
+    /// Применяет настройки сопоставления бронирования с таблицей базы данных.
+    /// </summary>
     public void Configure(EntityTypeBuilder<Booking> builder)
     {
         builder.ToTable("Bookings");

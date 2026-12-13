@@ -10,6 +10,9 @@ namespace Hotel.Infrastructure.EfCore.Data.Configurations;
 /// </summary>
 public class RoomConfiguration : IEntityTypeConfiguration<Room>
 {
+    /// <summary>
+    /// Применяет настройки сопоставления номера с таблицей базы данных.
+    /// </summary>
     public void Configure(EntityTypeBuilder<Room> builder)
     {
         builder.ToTable("Rooms");
