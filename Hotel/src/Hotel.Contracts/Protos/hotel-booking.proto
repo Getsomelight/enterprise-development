@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+option csharp_namespace = "Hotel.Contracts.Grpc";
+
+package hotel.booking.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service BookingImport {
+	rpc CheckReady (ReadyRequest) returns (ReadyResponse);
+	rpc ImportBookings (stream BookingContract) returns (BookingImportSummary);
+}
+
+message ReadyRequest {
+}
+
+message ReadyResponse {
+	bool ready = 1;
+}
+
+message BookingContract {
+	int32 client_id = 1;
+	int32 room_id = 2;
+	google.protobuf.Timestamp check_in_date = 3;
+	int32 nights = 4;
+}
+
+message BookingImportSummary {
+	int32 received_count = 1;
+	int32 saved_count = 2;
+	int32 rejected_count = 3;
+	repeated string errors = 4;
+}

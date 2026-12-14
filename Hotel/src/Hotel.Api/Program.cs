@@ -1,4 +1,5 @@
 using Hotel.Api.Middleware;
+using Hotel.Api.Grpc;
 using Hotel.Application.Services;
 using Hotel.Contracts.Interfaces;
 using Hotel.Domain.Interfaces;
@@ -41,6 +42,7 @@ builder.Services.AddControllers()
     });
 
 builder.Services.AddOpenApi();
+builder.Services.AddGrpc();
 
 // Репозитории работают с PostgreSQL через единый scoped DbContext.
 builder.Services.AddScoped<IClientRepository, ClientRepository>();
@@ -81,6 +83,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.MapControllers();
+app.MapGrpcService<BookingImportGrpcService>();
 
 app.Run();
 
