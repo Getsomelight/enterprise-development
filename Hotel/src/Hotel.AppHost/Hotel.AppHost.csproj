@@ -1,6 +1,7 @@
 <Project Sdk="Aspire.AppHost.Sdk/13.6.5">
   <ItemGroup>
     <ProjectReference Include="..\Hotel.Api\Hotel.Api.csproj" />
+    <ProjectReference Include="..\Hotel.Generator\Hotel.Generator.csproj" />
   </ItemGroup>
 
 	<ItemGroup>

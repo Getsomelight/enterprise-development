@@ -12,8 +12,14 @@ var postgres = builder.AddPostgres(
 
 var database = postgres.AddDatabase("hotel");
 
-builder.AddProject<Projects.Hotel_Api>("api")
+var api = builder.AddProject<Projects.Hotel_Api>("api", launchProfileName: "https")
     .WithReference(database)
     .WaitFor(database);
+
+api.WithEndpoint("https", endpoint => endpoint.IsProxied = false);
+
+builder.AddProject<Projects.Hotel_Generator>("generator")
+    .WithEnvironment("Grpc__ServerAddress", api.GetEndpoint("https"))
+    .WaitFor(api);
 
 builder.Build().Run();
