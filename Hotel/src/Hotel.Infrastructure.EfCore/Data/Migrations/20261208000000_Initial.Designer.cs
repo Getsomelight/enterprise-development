@@ -1,5 +1,5 @@
 using System;
-using Hotel.Domain.Enums;
+using Hotel.Domain.Shared.Enums;
 using Hotel.Infrastructure.EfCore.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
