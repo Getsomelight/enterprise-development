@@ -1,6 +1,6 @@
 ﻿using Hotel.Contracts.Dto;
 using Hotel.Contracts.Interfaces;
-using Hotel.Domain.Enums;
+using Hotel.Domain.Shared.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Hotel.Api.Controllers;

@@ -2,7 +2,7 @@
 using Hotel.Contracts.Dto;
 using Hotel.Contracts.Exceptions;
 using Hotel.Domain.Data;
-using Hotel.Domain.Enums;
+using Hotel.Domain.Shared.Enums;
 using Hotel.Infrastructure.InMemory;
 using Hotel.Infrastructure.InMemory.Repositories;
 using Xunit;

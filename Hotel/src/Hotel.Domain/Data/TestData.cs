@@ -1,4 +1,4 @@
-﻿using Hotel.Domain.Enums;
+using Hotel.Domain.Shared.Enums;
 using Hotel.Domain.Models;
 
 namespace Hotel.Domain.Data;

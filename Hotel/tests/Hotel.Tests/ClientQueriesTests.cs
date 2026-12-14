@@ -1,5 +1,5 @@
 ﻿using Hotel.Domain.Data;
-using Hotel.Domain.Enums;
+using Hotel.Domain.Shared.Enums;
 
 namespace Hotel.Tests;
 

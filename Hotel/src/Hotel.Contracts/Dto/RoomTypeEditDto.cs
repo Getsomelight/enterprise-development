@@ -1,5 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using Hotel.Domain.Enums;
+using Hotel.Domain.Shared.Enums;
 
 namespace Hotel.Contracts.Dto;
 

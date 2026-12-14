@@ -1,5 +1,5 @@
 ﻿using Hotel.Contracts.Dto;
-using Hotel.Domain.Enums;
+using Hotel.Domain.Shared.Enums;
 
 namespace Hotel.Contracts.Interfaces;
 

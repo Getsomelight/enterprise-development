@@ -2,7 +2,7 @@
 using Hotel.Contracts.Dto;
 using Hotel.Contracts.Exceptions;
 using Hotel.Contracts.Interfaces;
-using Hotel.Domain.Enums;
+using Hotel.Domain.Shared.Enums;
 using Hotel.Domain.Interfaces;
 using Hotel.Domain.Models;
 
