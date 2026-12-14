@@ -1,4 +1,4 @@
-﻿namespace Hotel.Domain.Enums;
+namespace Hotel.Domain.Shared.Enums;
 
 /// <summary>
 /// Категория гостиничного номера
