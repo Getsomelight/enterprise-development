@@ -23,19 +23,24 @@ public class BookingService(
     private readonly IRoomRepository _roomRepository = roomRepository;
     private readonly IRelationshipLock _relationshipLock = relationshipLock;
 
+    /// <inheritdoc />
     public async Task<IReadOnlyList<BookingDto>> GetAllAsync()
     {
         var bookings = await _bookingRepository.GetAllAsync();
-        return [.. bookings.OrderBy(booking => booking.CheckInDate)
-            .ThenBy(booking => booking.Id).Select(MapToDto)];
+        return [.. bookings
+            .OrderBy(booking => booking.CheckInDate)
+            .ThenBy(booking => booking.Id)
+            .Select(MapToDto)];
     }
 
+    /// <inheritdoc />
     public async Task<BookingDto?> GetByIdAsync(int id)
     {
         var booking = await _bookingRepository.GetByIdAsync(id);
         return booking is null ? null : MapToDto(booking);
     }
 
+    /// <inheritdoc />
     public async Task<BookingDto> AddAsync(BookingEditDto request)
     {
         ValidateBooking(request);
@@ -60,6 +65,7 @@ public class BookingService(
         return MapToDto(await _bookingRepository.AddAsync(booking));
     }
 
+    /// <inheritdoc />
     public async Task<bool> UpdateAsync(int id, BookingEditDto request)
     {
         ValidateBooking(request);
@@ -88,12 +94,14 @@ public class BookingService(
         return await _bookingRepository.UpdateAsync(booking);
     }
 
+    /// <inheritdoc />
     public async Task<bool> DeleteAsync(int id)
     {
         using var operation = await _relationshipLock.AcquireAsync();
         return await _bookingRepository.DeleteAsync(id);
     }
 
+    /// <summary>Проверяет обязательные поля и период проживания.</summary>
     private static void ValidateBooking(BookingEditDto request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -112,6 +120,7 @@ public class BookingService(
         }
     }
 
+    /// <summary>Проверяет, не пересекается ли новое бронирование с существующими.</summary>
     private static void EnsureRoomIsAvailable(
         IEnumerable<Booking> bookings,
         int roomId,
@@ -135,6 +144,7 @@ public class BookingService(
             throw new ResourceConflictException("Выбранный номер уже забронирован на часть указанного периода.");
     }
 
+    /// <summary>Преобразует бронирование в DTO без циклических навигационных свойств.</summary>
     private static BookingDto MapToDto(Booking booking)
     {
         var roomType = booking.Room.Type;

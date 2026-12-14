@@ -23,19 +23,23 @@ public class RoomService(
     private readonly IBookingRepository _bookingRepository = bookingRepository;
     private readonly IRelationshipLock _relationshipLock = relationshipLock;
 
+    /// <inheritdoc />
     public async Task<IReadOnlyList<RoomDto>> GetAllAsync()
     {
         var rooms = await _roomRepository.GetAllAsync();
-        return [.. rooms.OrderBy(room => room.RoomNumber, StringComparer.Ordinal)
+        return [.. rooms
+            .OrderBy(room => room.RoomNumber, StringComparer.Ordinal)
             .Select(MapToDto)];
     }
 
+    /// <inheritdoc />
     public async Task<RoomDto?> GetByIdAsync(int id)
     {
         var room = await _roomRepository.GetByIdAsync(id);
         return room is null ? null : MapToDto(room);
     }
 
+    /// <inheritdoc />
     public async Task<RoomDto> AddAsync(RoomEditDto request)
     {
         ValidateRoom(request);
@@ -58,6 +62,7 @@ public class RoomService(
         return MapToDto(await _roomRepository.AddAsync(room));
     }
 
+    /// <inheritdoc />
     public async Task<bool> UpdateAsync(int id, RoomEditDto request)
     {
         ValidateRoom(request);
@@ -84,6 +89,7 @@ public class RoomService(
         return await _roomRepository.UpdateAsync(room);
     }
 
+    /// <inheritdoc />
     public async Task<bool> DeleteAsync(int id)
     {
         using var operation = await _relationshipLock.AcquireAsync();
@@ -97,6 +103,7 @@ public class RoomService(
         return await _roomRepository.DeleteAsync(id);
     }
 
+    /// <inheritdoc />
     public async Task<IReadOnlyList<RoomDto>> GetCurrentBookingsAsync(DateTime date)
     {
         var currentDate = date.Date;
@@ -111,6 +118,7 @@ public class RoomService(
             .Select(MapToDto)];
     }
 
+    /// <inheritdoc />
     public async Task<IReadOnlyList<RoomBookingCountDto>> GetMostBookedAsync()
     {
         var bookings = await _bookingRepository.GetAllAsync();
@@ -128,6 +136,7 @@ public class RoomService(
             .Take(5)];
     }
 
+    /// <inheritdoc />
     public async Task<IReadOnlyList<RoomBookingCountDto>> GetBookingCountsAsync()
     {
         var rooms = await _roomRepository.GetAllAsync();
@@ -143,6 +152,7 @@ public class RoomService(
             })];
     }
 
+    /// <summary>Проверяет номер и обязательные характеристики.</summary>
     private static void ValidateRoom(RoomEditDto request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -152,6 +162,7 @@ public class RoomService(
             throw new ValidationException("Номер комнаты не должен состоять только из пробелов.");
     }
 
+    /// <summary>Проверяет уникальность номера комнаты.</summary>
     private static void EnsureRoomNumberIsUnique(IEnumerable<Room> rooms, string roomNumber, int? excludedId)
     {
         var exists = rooms.Any(room => room.Id != excludedId &&
@@ -161,6 +172,7 @@ public class RoomService(
             throw new ResourceConflictException("Комната с таким номером уже существует.");
     }
 
+    /// <summary>Преобразует номер и его тип в DTO.</summary>
     private static RoomDto MapToDto(Room room)
     {
         return new RoomDto

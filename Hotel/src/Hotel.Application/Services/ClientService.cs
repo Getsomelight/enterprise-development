@@ -21,19 +21,23 @@ public class ClientService(
     private readonly IBookingRepository _bookingRepository = bookingRepository;
     private readonly IRelationshipLock _relationshipLock = relationshipLock;
 
+    /// <inheritdoc />
     public async Task<IReadOnlyList<ClientDto>> GetAllAsync()
     {
         var clients = await _clientRepository.GetAllAsync();
-        return [.. clients.OrderBy(client => client.FullName, StringComparer.Ordinal)
+        return [.. clients
+            .OrderBy(client => client.FullName, StringComparer.Ordinal)
             .Select(MapToDto)];
     }
 
+    /// <inheritdoc />
     public async Task<ClientDto?> GetByIdAsync(int id)
     {
         var client = await _clientRepository.GetByIdAsync(id);
         return client is null ? null : MapToDto(client);
     }
 
+    /// <inheritdoc />
     public async Task<ClientDto> AddAsync(ClientEditDto request)
     {
         ValidateClient(request);
@@ -53,6 +57,7 @@ public class ClientService(
         return MapToDto(await _clientRepository.AddAsync(client));
     }
 
+    /// <inheritdoc />
     public async Task<bool> UpdateAsync(int id, ClientEditDto request)
     {
         ValidateClient(request);
@@ -77,6 +82,7 @@ public class ClientService(
         return await _clientRepository.UpdateAsync(updated);
     }
 
+    /// <inheritdoc />
     public async Task<bool> DeleteAsync(int id)
     {
         using var operation = await _relationshipLock.AcquireAsync();
@@ -90,6 +96,7 @@ public class ClientService(
         return await _clientRepository.DeleteAsync(id);
     }
 
+    /// <inheritdoc />
     public async Task<IReadOnlyList<ClientDto>> GetByRoomCategoryAsync(RoomCategory category)
     {
         if (!Enum.IsDefined(category))
@@ -105,6 +112,7 @@ public class ClientService(
             .Select(MapToDto)];
     }
 
+    /// <inheritdoc />
     public async Task<IReadOnlyList<TopClientSpendingDto>> GetTopSpendersAsync()
     {
         var bookings = await _bookingRepository.GetAllAsync();
@@ -126,6 +134,7 @@ public class ClientService(
             })];
     }
 
+    /// <summary>Проверяет данные клиента средствами атрибутов DTO и дополнительными правилами.</summary>
     private static void ValidateClient(ClientEditDto request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -142,6 +151,7 @@ public class ClientService(
             throw new ValidationException("Дата рождения не может быть в будущем.");
     }
 
+    /// <summary>Проверяет уникальность номера паспорта.</summary>
     private static void EnsurePassportIsUnique(IEnumerable<Client> clients, string passportNumber, int? excludedId)
     {
         var exists = clients.Any(client => client.Id != excludedId &&
@@ -151,6 +161,7 @@ public class ClientService(
             throw new ResourceConflictException("Клиент с таким номером паспорта уже существует.");
     }
 
+    /// <summary>Преобразует доменную модель клиента в DTO.</summary>
     private static ClientDto MapToDto(Client client)
     {
         return new ClientDto

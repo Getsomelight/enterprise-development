@@ -21,18 +21,21 @@ public class RoomTypeService(
     private readonly IRoomRepository _roomRepository = roomRepository;
     private readonly IRelationshipLock _relationshipLock = relationshipLock;
 
+    /// <inheritdoc />
     public async Task<IReadOnlyList<RoomTypeDto>> GetAllAsync()
     {
         var roomTypes = await _repository.GetAllAsync();
         return [.. roomTypes.OrderBy(type => type.Id).Select(MapToDto)];
     }
 
+    /// <inheritdoc />
     public async Task<RoomTypeDto?> GetByIdAsync(int id)
     {
         var roomType = await _repository.GetByIdAsync(id);
         return roomType is null ? null : MapToDto(roomType);
     }
 
+    /// <inheritdoc />
     public async Task<RoomTypeDto> AddAsync(RoomTypeEditDto request)
     {
         ValidateRoomType(request);
@@ -50,6 +53,7 @@ public class RoomTypeService(
         return MapToDto(await _repository.AddAsync(roomType));
     }
 
+    /// <inheritdoc />
     public async Task<bool> UpdateAsync(int id, RoomTypeEditDto request)
     {
         ValidateRoomType(request);
@@ -71,6 +75,7 @@ public class RoomTypeService(
         return await _repository.UpdateAsync(roomType);
     }
 
+    /// <inheritdoc />
     public async Task<bool> DeleteAsync(int id)
     {
         using var operation = await _relationshipLock.AcquireAsync();
@@ -84,6 +89,7 @@ public class RoomTypeService(
         return await _repository.DeleteAsync(id);
     }
 
+    /// <summary>Проверяет корректность характеристик типа номера.</summary>
     private static void ValidateRoomType(RoomTypeEditDto request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -95,6 +101,7 @@ public class RoomTypeService(
             throw new ValidationException("Площадь, количество кроватей и стоимость должны быть положительными.");
     }
 
+    /// <summary>Преобразует тип номера в DTO.</summary>
     private static RoomTypeDto MapToDto(RoomType roomType)
     {
         return new RoomTypeDto
