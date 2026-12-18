@@ -44,6 +44,14 @@ builder.Services.AddControllers()
 builder.Services.AddOpenApi();
 builder.Services.AddGrpc();
 
+// Браузерный клиент
+var clientOrigin = builder.Configuration["Client:Origin"];
+if (!string.IsNullOrWhiteSpace(clientOrigin))
+{
+    builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+        policy.WithOrigins(clientOrigin).AllowAnyHeader().AllowAnyMethod()));
+}
+
 // Репозитории работают с PostgreSQL через единый scoped DbContext.
 builder.Services.AddScoped<IClientRepository, ClientRepository>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
@@ -82,6 +90,12 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// CORS нужен REST-запросам из Blazor WebAssembly.
+// gRPC-импорт генератора остаётся server-to-server.
+if (!string.IsNullOrWhiteSpace(clientOrigin))
+    app.UseCors();
+
 app.MapControllers();
 app.MapGrpcService<BookingImportGrpcService>();
 
