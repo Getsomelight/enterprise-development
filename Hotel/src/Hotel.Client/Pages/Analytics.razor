@@ -1,0 +1,124 @@
+@page "/analytics"
+@inject ApiClient Api
+
+<PageTitle>Аналитика — Hotel</PageTitle>
+
+<header class="page-heading">
+    <div><div class="eyebrow">ОТЧЁТНОСТЬ</div><h1>Аналитика</h1><p>Занятость гостиницы, популярность номеров и расходы клиентов.</p></div>
+    <button class="button" disabled="@_state.IsBusy" @onclick="LoadAsync">Обновить отчёты</button>
+</header>
+
+<StatusMessage State="_state" />
+
+<section class="panel">
+    <div class="section-heading"><div><h2>Текущие бронирования</h2><p>Номера, занятые на выбранную дату.</p></div></div>
+    <div class="filter-row">
+        <label class="field compact-field"><span>Дата проверки</span><InputDate class="field-input" @bind-Value="_date" /></label>
+        <button class="button primary" @onclick="LoadAsync" disabled="@_state.IsBusy">Показать</button>
+    </div>
+    @if (_currentRooms is not null)
+    {
+        @if (_currentRooms.Count == 0) { <div class="empty-state">На выбранную дату занятых номеров нет.</div> }
+        else
+        {
+            <div class="chip-list">@foreach (var room in _currentRooms) { <span class="chip">№ @room.RoomNumber · @DisplayFormat.Category(room.Type.Category)</span> }</div>
+        }
+    }
+</section>
+
+<div class="two-column">
+    <section class="panel">
+        <div class="section-heading"><div><h2>Наиболее бронируемые номера</h2><p>Топ-5 по количеству бронирований.</p></div></div>
+        @if (_mostBooked is not null)
+        {
+            @if (_mostBooked.Count == 0) { <div class="empty-state">Данных пока нет.</div> }
+            else { <div class="ranking-list">@foreach (var item in _mostBooked) { <div class="ranking-row"><span >@(_mostBooked.IndexOf(item) + 1)</span><b>№ @item.RoomNumber</b><span class="ranking-value">@item.BookingCount</span><small>бронир.</small></div> }</div> }
+        }
+    </section>
+    <section class="panel">
+        <div class="section-heading"><div><h2>Количество бронирований</h2><p>По каждому номеру, включая незабронированные.</p></div></div>
+        @if (_bookingCounts is not null)
+        {
+            @if (_bookingCounts.Count == 0) { <div class="empty-state">Данных пока нет.</div> }
+            else { <div class="compact-list">@foreach (var item in _bookingCounts) { <div><span>Номер № @item.RoomNumber</span><b>@item.BookingCount</b></div> }</div> }
+        }
+    </section>
+</div>
+
+<section class="panel">
+    <div class="section-heading"><div><h2>Клиенты по категории номера</h2><p>Клиенты, проживавшие в номерах выбранной категории, по ФИО.</p></div></div>
+    <div class="filter-row">
+        <label class="field compact-field"><span>Категория</span><InputSelect class="field-input" @bind-Value="_category">
+            @foreach (var category in Enum.GetValues<RoomCategory>()) { <option value="@category">@DisplayFormat.Category(category)</option> }
+        </InputSelect></label>
+        <button class="button primary" @onclick="LoadCategoryAsync" disabled="@_categoryState.IsBusy">Показать</button>
+    </div>
+    <StatusMessage State="_categoryState" />
+    @if (_clientsByCategory is not null)
+    {
+        @if (_clientsByCategory.Count == 0) { <div class="empty-state">Для выбранной категории клиенты не найдены.</div> }
+        else { <div class="chip-list">@foreach (var client in _clientsByCategory) { <span class="chip">@client.FullName</span> }</div> }
+    }
+</section>
+
+<section class="panel">
+    <div class="section-heading"><div><h2>Клиенты с наибольшими расходами</h2><p>Топ-5 по суммарной стоимости проживания.</p></div></div>
+    @if (_topSpenders is not null)
+    {
+        @if (_topSpenders.Count == 0) { <div class="empty-state">Данных пока нет.</div> }
+        else
+        {
+            <div class="table-wrap"><table><thead><tr><th>Место</th><th>Клиент</th><th>Паспорт</th><th>Потрачено</th></tr></thead><tbody>
+                @for (var index = 0; index < _topSpenders.Count; index++)
+                {
+                    var item = _topSpenders[index];
+                    <tr><td class="muted">@(index + 1)</td><td class="primary-cell">@item.Client.FullName</td><td>@item.Client.PassportNumber</td><td>@DisplayFormat.Money(item.TotalSpent)</td></tr>
+                }
+            </tbody></table></div>
+        }
+    }
+</section>
+
+@code {
+    private readonly RequestState _state = new();
+    private readonly RequestState _categoryState = new();
+    private DateTime _date = DateTime.Today;
+    private RoomCategory _category = RoomCategory.Standard;
+    private List<RoomDto>? _currentRooms;
+    private List<RoomBookingCountDto>? _mostBooked;
+    private List<RoomBookingCountDto>? _bookingCounts;
+    private List<ClientDto>? _clientsByCategory;
+    private List<TopClientSpendingDto>? _topSpenders;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        await LoadCategoryAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        await _state.RunAsync(async () =>
+        {
+            var date = Uri.EscapeDataString(_date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+            var currentTask = Api.GetAsync<List<RoomDto>>($"api/rooms/current-bookings?date={date}");
+            var mostTask = Api.GetAsync<List<RoomBookingCountDto>>("api/rooms/most-booked");
+            var countsTask = Api.GetAsync<List<RoomBookingCountDto>>("api/rooms/booking-counts");
+            var spendersTask = Api.GetAsync<List<TopClientSpendingDto>>("api/clients/top-spenders");
+            await Task.WhenAll(currentTask, mostTask, countsTask, spendersTask);
+            _currentRooms = await currentTask;
+            _mostBooked = await mostTask;
+            _bookingCounts = await countsTask;
+            _topSpenders = await spendersTask;
+        });
+    }
+
+    private async Task LoadCategoryAsync()
+    {
+        await _categoryState.RunAsync(async () =>
+        {
+            var category = Uri.EscapeDataString(_category.ToString());
+            _clientsByCategory = await Api.GetAsync<List<ClientDto>>($"api/clients/by-room-type/{category}");
+        });
+    }
+}

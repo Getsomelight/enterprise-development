@@ -1,0 +1,13 @@
+@if (!string.IsNullOrWhiteSpace(State.Error))
+{
+    <div class="alert error" role="alert">@State.Error</div>
+}
+@if (!string.IsNullOrWhiteSpace(State.Success))
+{
+    <div class="alert success" role="status">@State.Success</div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public RequestState State { get; set; } = null!;
+}

@@ -1,0 +1,151 @@
+@page "/bookings"
+@inject ApiClient Api
+@inject IJSRuntime JS
+
+<PageTitle>Бронирования — Hotel</PageTitle>
+
+<header class="page-heading">
+    <div><div class="eyebrow">ПРОЖИВАНИЕ</div><h1>Бронирования</h1><p>Связь клиента с номером и периодом проживания.</p></div>
+    <div class="heading-actions"><button class="button primary" @onclick="OpenCreate" disabled="@(!CanCreate)">Добавить бронирование</button><button class="button" disabled="@_listState.IsBusy" @onclick="() => LoadAsync()">Обновить</button></div>
+</header>
+
+<StatusMessage State="_listState" />
+@if (_clients is { Count: 0 } || _rooms is { Count: 0 })
+{
+    <div class="alert info">Для бронирования необходимы хотя бы один клиент и один номер.</div>
+}
+
+@if (_model is not null)
+{
+    <section class="panel">
+        <div class="section-heading"><div><h2>@(_editedId is null ? "Новое бронирование" : "Изменение бронирования")</h2><p>Выберите гостя, номер и срок проживания.</p></div></div>
+        <StatusMessage State="_formState" />
+        <EditForm Model="_model" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+            <div class="form-grid">
+                <label class="field"><span>Клиент</span><InputSelect class="field-input" @bind-Value="_model.ClientId">
+                    @foreach (var client in _clients ?? new List<ClientDto>()) { <option value="@client.Id">@client.FullName</option> }
+                </InputSelect><ValidationMessage For="() => _model.ClientId" /></label>
+                <label class="field"><span>Номер</span><InputSelect class="field-input" @bind-Value="_model.RoomId">
+                    @foreach (var room in _rooms ?? new List<RoomDto>()) { <option value="@room.Id">№ @room.RoomNumber — @DisplayFormat.Category(room.Type.Category)</option> }
+                </InputSelect><ValidationMessage For="() => _model.RoomId" /></label>
+                <label class="field"><span>Дата заезда</span><InputDate class="field-input" @bind-Value="_model.CheckInDate" /><ValidationMessage For="() => _model.CheckInDate" /></label>
+                <label class="field"><span>Количество суток</span><InputNumber class="field-input" @bind-Value="_model.Nights" /><ValidationMessage For="() => _model.Nights" /></label>
+            </div>
+            <div class="form-actions"><button type="button" class="button" disabled="@_formState.IsBusy" @onclick="CloseForm">Отмена</button><button type="submit" class="button primary" disabled="@_formState.IsBusy">Сохранить</button></div>
+        </EditForm>
+    </section>
+}
+
+<section class="panel">
+    <div class="section-heading"><div><h2>Список бронирований</h2><p>@(_bookings?.Count ?? 0) записей</p></div></div>
+    @if (_listState.IsBusy && _bookings is null)
+    {
+        <div class="empty-state">Загрузка бронирований…</div>
+    }
+    else if (_bookings is { Count: 0 })
+    {
+        <div class="empty-state">Бронирования не найдены.</div>
+    }
+    else if (_bookings is not null)
+    {
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Клиент</th><th>Номер</th><th>Заезд</th><th>Выезд</th><th>Суток</th><th>Стоимость</th><th></th></tr></thead><tbody>
+            @foreach (var booking in _bookings)
+            {
+                <tr><td class="muted">@booking.Id</td><td class="primary-cell">@booking.Client.FullName</td><td>№ @booking.Room.RoomNumber</td><td>@DisplayFormat.Date(booking.CheckInDate)</td><td>@DisplayFormat.Date(booking.CheckOutDate)</td><td>@booking.Nights</td><td>@DisplayFormat.Money(booking.TotalPrice)</td><td class="actions-cell"><button class="action-button" @onclick="() => OpenEdit(booking)">Изменить</button><button class="action-button danger" @onclick="() => DeleteAsync(booking)">Удалить</button></td></tr>
+            }
+        </tbody></table></div>
+    }
+</section>
+
+@code {
+    private readonly RequestState _listState = new();
+    private readonly RequestState _formState = new();
+    private List<BookingDto>? _bookings;
+    private List<ClientDto>? _clients;
+    private List<RoomDto>? _rooms;
+    private BookingEditDto? _model;
+    private int? _editedId;
+
+    private bool CanCreate => _clients is { Count: > 0 } && _rooms is { Count: > 0 };
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync(string? successMessage = null)
+    {
+        await _listState.RunAsync(async () =>
+        {
+            var bookingsTask = Api.GetAsync<List<BookingDto>>("api/bookings");
+            var clientsTask = Api.GetAsync<List<ClientDto>>("api/clients");
+            var roomsTask = Api.GetAsync<List<RoomDto>>("api/rooms");
+            await Task.WhenAll(bookingsTask, clientsTask, roomsTask);
+            _bookings = (await bookingsTask).OrderByDescending(item => item.CheckInDate).ThenBy(item => item.Id).ToList();
+            _clients = (await clientsTask).OrderBy(item => item.FullName).ToList();
+            _rooms = (await roomsTask).OrderBy(item => item.RoomNumber).ToList();
+        }, successMessage);
+    }
+
+    private void OpenCreate()
+    {
+        if (!CanCreate)
+            return;
+
+        _formState.Clear();
+        _editedId = null;
+        _model = new BookingEditDto
+        {
+            ClientId = _clients![0].Id,
+            RoomId = _rooms![0].Id,
+            CheckInDate = DateTime.Today.AddDays(1),
+            Nights = 1
+        };
+    }
+
+    private void OpenEdit(BookingDto booking)
+    {
+        _formState.Clear();
+        _editedId = booking.Id;
+        _model = new BookingEditDto
+        {
+            ClientId = booking.Client.Id,
+            RoomId = booking.Room.Id,
+            CheckInDate = booking.CheckInDate,
+            Nights = booking.Nights
+        };
+    }
+
+    private void CloseForm()
+    {
+        if (!_formState.IsBusy)
+            _model = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        var isNew = _editedId is null;
+        var saved = await _formState.RunAsync(async () =>
+        {
+            if (_editedId is int id)
+                await Api.PutAsync($"api/bookings/{id}", _model!);
+            else
+                await Api.PostAsync("api/bookings", _model!);
+        });
+
+        if (saved)
+        {
+            _model = null;
+            await LoadAsync(isNew ? "Бронирование добавлено." : "Бронирование изменено.");
+        }
+    }
+
+    private async Task DeleteAsync(BookingDto booking)
+    {
+        var confirmed = await JS.InvokeAsync<bool>("confirm", $"Удалить бронирование № {booking.Id}?");
+        if (!confirmed)
+            return;
+
+        var deleted = await _listState.RunAsync(() => Api.DeleteAsync($"api/bookings/{booking.Id}"));
+        if (deleted)
+            await LoadAsync("Бронирование удалено.");
+    }
+}

@@ -1,0 +1,137 @@
+@page "/clients"
+@inject ApiClient Api
+@inject IJSRuntime JS
+
+<PageTitle>Клиенты — Hotel</PageTitle>
+
+<header class="page-heading">
+    <div><div class="eyebrow">СПРАВОЧНИК</div><h1>Клиенты</h1><p>Паспортные данные, ФИО, дата рождения и гражданство.</p></div>
+    <div class="heading-actions">
+        <button class="button primary" @onclick="OpenCreate">Добавить клиента</button>
+        <button class="button" disabled="@_listState.IsBusy" @onclick="() => LoadAsync()">Обновить</button>
+    </div>
+</header>
+
+<StatusMessage State="_listState" />
+
+@if (_model is not null)
+{
+    <section class="panel">
+        <div class="section-heading"><div><h2>@(_editedId is null ? "Новый клиент" : "Изменение клиента")</h2><p>Заполните данные и сохраните запись.</p></div></div>
+        <StatusMessage State="_formState" />
+        <EditForm Model="_model" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+            <div class="form-grid">
+                <label class="field"><span>Номер паспорта</span><InputText class="field-input" @bind-Value="_model.PassportNumber" /><ValidationMessage For="() => _model.PassportNumber" /></label>
+                <label class="field"><span>ФИО</span><InputText class="field-input" @bind-Value="_model.FullName" /><ValidationMessage For="() => _model.FullName" /></label>
+                <label class="field"><span>Дата рождения</span><InputDate class="field-input" @bind-Value="_model.BirthDate" /><ValidationMessage For="() => _model.BirthDate" /></label>
+                <label class="field"><span>Гражданство</span><InputText class="field-input" @bind-Value="_model.Citizenship" /><ValidationMessage For="() => _model.Citizenship" /></label>
+            </div>
+            <div class="form-actions"><button type="button" class="button" disabled="@_formState.IsBusy" @onclick="CloseForm">Отмена</button><button type="submit" class="button primary" disabled="@_formState.IsBusy">@(_formState.IsBusy ? "Сохранение…" : "Сохранить")</button></div>
+        </EditForm>
+    </section>
+}
+
+<section class="panel">
+    <div class="section-heading"><div><h2>Список клиентов</h2><p>@(_clients?.Count ?? 0) записей</p></div></div>
+    @if (_listState.IsBusy && _clients is null)
+    {
+        <div class="empty-state">Загрузка клиентов…</div>
+    }
+    else if (_clients is { Count: 0 })
+    {
+        <div class="empty-state">Клиенты пока не добавлены.</div>
+    }
+    else if (_clients is not null)
+    {
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>ФИО</th><th>Паспорт</th><th>Дата рождения</th><th>Гражданство</th><th></th></tr></thead><tbody>
+            @foreach (var client in _clients)
+            {
+                <tr>
+                    <td class="muted">@client.Id</td><td class="primary-cell">@client.FullName</td><td>@client.PassportNumber</td><td>@DisplayFormat.Date(client.BirthDate)</td><td>@client.Citizenship</td>
+                    <td class="actions-cell"><button class="action-button" @onclick="() => OpenEdit(client)">Изменить</button><button class="action-button danger" @onclick="() => DeleteAsync(client)">Удалить</button></td>
+                </tr>
+            }
+        </tbody></table></div>
+    }
+</section>
+
+@code {
+    private readonly RequestState _listState = new();
+    private readonly RequestState _formState = new();
+    private List<ClientDto>? _clients;
+    private ClientEditDto? _model;
+    private int? _editedId;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync(string? successMessage = null)
+    {
+        await _listState.RunAsync(async () =>
+        {
+            var clients = await Api.GetAsync<List<ClientDto>>("api/clients");
+            _clients = clients.OrderBy(item => item.FullName).ThenBy(item => item.Id).ToList();
+        }, successMessage);
+    }
+
+    private void OpenCreate()
+    {
+        _formState.Clear();
+        _editedId = null;
+        _model = new ClientEditDto
+        {
+            PassportNumber = string.Empty,
+            FullName = string.Empty,
+            BirthDate = DateTime.Today.AddYears(-18),
+            Citizenship = string.Empty
+        };
+    }
+
+    private void OpenEdit(ClientDto client)
+    {
+        _formState.Clear();
+        _editedId = client.Id;
+        _model = new ClientEditDto
+        {
+            PassportNumber = client.PassportNumber,
+            FullName = client.FullName,
+            BirthDate = client.BirthDate,
+            Citizenship = client.Citizenship
+        };
+    }
+
+    private void CloseForm()
+    {
+        if (!_formState.IsBusy)
+            _model = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        var isNew = _editedId is null;
+        var saved = await _formState.RunAsync(async () =>
+        {
+            if (_editedId is int id)
+                await Api.PutAsync($"api/clients/{id}", _model!);
+            else
+                await Api.PostAsync("api/clients", _model!);
+        });
+
+        if (saved)
+        {
+            _model = null;
+            await LoadAsync(isNew ? "Клиент добавлен." : "Данные клиента изменены.");
+        }
+    }
+
+    private async Task DeleteAsync(ClientDto client)
+    {
+        var confirmed = await JS.InvokeAsync<bool>("confirm", $"Удалить клиента «{client.FullName}»?");
+        if (!confirmed)
+            return;
+
+        var deleted = await _listState.RunAsync(() => Api.DeleteAsync($"api/clients/{client.Id}"));
+        if (deleted)
+            await LoadAsync("Клиент удалён.");
+    }
+}

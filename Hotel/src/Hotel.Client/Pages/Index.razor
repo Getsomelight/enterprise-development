@@ -1,0 +1,79 @@
+@page "/"
+@inject ApiClient Api
+
+<PageTitle>Обзор — Hotel</PageTitle>
+
+<header class="page-heading">
+    <div>
+        <div class="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</div>
+        <h1>Обзор гостиницы</h1>
+        <p>Состояние номерного фонда, клиентов и бронирований.</p>
+    </div>
+    <a class="button" href="bookings">Перейти к бронированиям</a>
+</header>
+
+<StatusMessage State="_state" />
+
+<section class="stat-grid">
+    <a class="stat-card" href="clients">
+        <span class="stat-label">Клиенты</span>
+        <strong class="stat-value">@Count(_clientCount)</strong>
+        <span class="stat-hint">Зарегистрированные гости</span>
+    </a>
+    <a class="stat-card" href="rooms">
+        <span class="stat-label">Номера</span>
+        <strong class="stat-value">@Count(_roomCount)</strong>
+        <span class="stat-hint">Номерной фонд</span>
+    </a>
+    <a class="stat-card" href="room-types">
+        <span class="stat-label">Типы номеров</span>
+        <strong class="stat-value">@Count(_roomTypeCount)</strong>
+        <span class="stat-hint">Категории и тарифы</span>
+    </a>
+    <a class="stat-card" href="bookings">
+        <span class="stat-label">Бронирования</span>
+        <strong class="stat-value">@Count(_bookingCount)</strong>
+        <span class="stat-hint">Все записи о проживании</span>
+    </a>
+</section>
+
+<section class="panel">
+    <div class="section-heading">
+        <div>
+            <h2>Разделы системы</h2>
+            <p>Основные операции гостиницы и отчётность.</p>
+        </div>
+    </div>
+    <div class="quick-links">
+        <a href="clients"><span><b>Клиенты</b><small>Паспортные данные и гражданство</small></span></a>
+        <a href="room-types"><span><b>Типы номеров</b><small>Категории, площадь и стоимость</small></span></a>
+        <a href="rooms"><span><b>Номерной фонд</b><small>Этажи, балконы и типы номеров</small></span></a>
+        <a href="bookings"><span><b>Бронирования</b><small>Клиенты, номера и сроки проживания</small></span></a>
+        <a href="analytics"><span><b>Аналитика</b><small>Занятость и популярность номерного фонда</small></span></a>
+    </div>
+</section>
+
+@code {
+    private readonly RequestState _state = new();
+    private int? _clientCount;
+    private int? _roomCount;
+    private int? _roomTypeCount;
+    private int? _bookingCount;
+
+    protected override Task OnInitializedAsync() => _state.RunAsync(async () =>
+    {
+        var clientsTask = Api.GetAsync<List<ClientDto>>("api/clients");
+        var roomsTask = Api.GetAsync<List<RoomDto>>("api/rooms");
+        var roomTypesTask = Api.GetAsync<List<RoomTypeDto>>("api/room-types");
+        var bookingsTask = Api.GetAsync<List<BookingDto>>("api/bookings");
+
+        await Task.WhenAll(clientsTask, roomsTask, roomTypesTask, bookingsTask);
+
+        _clientCount = (await clientsTask).Count;
+        _roomCount = (await roomsTask).Count;
+        _roomTypeCount = (await roomTypesTask).Count;
+        _bookingCount = (await bookingsTask).Count;
+    });
+
+    private string Count(int? value) => value?.ToString() ?? (_state.IsBusy ? "…" : "—");
+}

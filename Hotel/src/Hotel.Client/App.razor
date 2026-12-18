@@ -1,0 +1,16 @@
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <PageTitle>Страница не найдена — Hotel</PageTitle>
+            <section class="panel empty-state">
+                <h1>Страница не найдена</h1>
+                <p>Запрошенный раздел не существует.</p>
+                <a class="button primary" href="/">На главную</a>
+            </section>
+        </LayoutView>
+    </NotFound>
+</Router>

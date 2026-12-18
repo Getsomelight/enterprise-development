@@ -1,0 +1,132 @@
+@page "/rooms"
+@inject ApiClient Api
+@inject IJSRuntime JS
+
+<PageTitle>Номерной фонд — Hotel</PageTitle>
+
+<header class="page-heading">
+    <div><div class="eyebrow">НОМЕРНОЙ ФОНД</div><h1>Номера</h1><p>Номера гостиницы, этажи, балконы и связанные типы.</p></div>
+    <div class="heading-actions"><button class="button primary" @onclick="OpenCreate" disabled="@(_roomTypes is null || _roomTypes.Count == 0)">Добавить номер</button><button class="button" disabled="@_listState.IsBusy" @onclick="() => LoadAsync()">Обновить</button></div>
+</header>
+
+<StatusMessage State="_listState" />
+@if (_roomTypes is { Count: 0 })
+{
+    <div class="alert info">Сначала добавьте хотя бы один тип номера в справочнике.</div>
+}
+
+@if (_model is not null)
+{
+    <section class="panel">
+        <div class="section-heading"><div><h2>@(_editedId is null ? "Новый номер" : "Изменение номера")</h2><p>Укажите характеристики помещения.</p></div></div>
+        <StatusMessage State="_formState" />
+        <EditForm Model="_model" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+            <div class="form-grid">
+                <label class="field"><span>Номер комнаты</span><InputText class="field-input" @bind-Value="_model.RoomNumber" /><ValidationMessage For="() => _model.RoomNumber" /></label>
+                <label class="field"><span>Этаж</span><InputNumber class="field-input" @bind-Value="_model.Floor" /><ValidationMessage For="() => _model.Floor" /></label>
+                <label class="field"><span>Тип номера</span><InputSelect class="field-input" @bind-Value="_model.RoomTypeId">
+                    @foreach (var type in _roomTypes ?? new List<RoomTypeDto>()) { <option value="@type.Id">@DisplayFormat.Category(type.Category) — @DisplayFormat.Money(type.PricePerNight)</option> }
+                </InputSelect><ValidationMessage For="() => _model.RoomTypeId" /></label>
+                <label class="field checkbox-field"><InputCheckbox @bind-Value="_model.HasBalcony" /><span>Есть балкон</span></label>
+            </div>
+            <div class="form-actions"><button type="button" class="button" disabled="@_formState.IsBusy" @onclick="CloseForm">Отмена</button><button type="submit" class="button primary" disabled="@_formState.IsBusy">Сохранить</button></div>
+        </EditForm>
+    </section>
+}
+
+<section class="panel">
+    <div class="section-heading"><div><h2>Список номеров</h2><p>@(_rooms?.Count ?? 0) помещений</p></div></div>
+    @if (_listState.IsBusy && _rooms is null)
+    {
+        <div class="empty-state">Загрузка номерного фонда…</div>
+    }
+    else if (_rooms is { Count: 0 })
+    {
+        <div class="empty-state">Номера пока не добавлены.</div>
+    }
+    else if (_rooms is not null)
+    {
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Комната</th><th>Этаж</th><th>Тип</th><th>Балкон</th><th>Стоимость за сутки</th><th></th></tr></thead><tbody>
+            @foreach (var room in _rooms)
+            {
+                <tr><td class="muted">@room.Id</td><td class="primary-cell">№ @room.RoomNumber</td><td>@room.Floor</td><td>@DisplayFormat.Category(room.Type.Category)</td><td>@(room.HasBalcony ? "Есть" : "Нет")</td><td>@DisplayFormat.Money(room.Type.PricePerNight)</td><td class="actions-cell"><button class="action-button" @onclick="() => OpenEdit(room)">Изменить</button><button class="action-button danger" @onclick="() => DeleteAsync(room)">Удалить</button></td></tr>
+            }
+        </tbody></table></div>
+    }
+</section>
+
+@code {
+    private readonly RequestState _listState = new();
+    private readonly RequestState _formState = new();
+    private List<RoomDto>? _rooms;
+    private List<RoomTypeDto>? _roomTypes;
+    private RoomEditDto? _model;
+    private int? _editedId;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync(string? successMessage = null)
+    {
+        await _listState.RunAsync(async () =>
+        {
+            var roomsTask = Api.GetAsync<List<RoomDto>>("api/rooms");
+            var typesTask = Api.GetAsync<List<RoomTypeDto>>("api/room-types");
+            await Task.WhenAll(roomsTask, typesTask);
+            _rooms = (await roomsTask).OrderBy(item => item.RoomNumber).ToList();
+            _roomTypes = (await typesTask).OrderBy(item => item.Category).ToList();
+        }, successMessage);
+    }
+
+    private void OpenCreate()
+    {
+        if (_roomTypes is not { Count: > 0 })
+            return;
+
+        _formState.Clear();
+        _editedId = null;
+        _model = new RoomEditDto { RoomNumber = string.Empty, Floor = 1, HasBalcony = false, RoomTypeId = _roomTypes[0].Id };
+    }
+
+    private void OpenEdit(RoomDto room)
+    {
+        _formState.Clear();
+        _editedId = room.Id;
+        _model = new RoomEditDto { RoomNumber = room.RoomNumber, Floor = room.Floor, HasBalcony = room.HasBalcony, RoomTypeId = room.Type.Id };
+    }
+
+    private void CloseForm()
+    {
+        if (!_formState.IsBusy)
+            _model = null;
+    }
+
+    private async Task SaveAsync()
+    {
+        var isNew = _editedId is null;
+        var saved = await _formState.RunAsync(async () =>
+        {
+            if (_editedId is int id)
+                await Api.PutAsync($"api/rooms/{id}", _model!);
+            else
+                await Api.PostAsync("api/rooms", _model!);
+        });
+
+        if (saved)
+        {
+            _model = null;
+            await LoadAsync(isNew ? "Номер добавлен." : "Данные номера изменены.");
+        }
+    }
+
+    private async Task DeleteAsync(RoomDto room)
+    {
+        var confirmed = await JS.InvokeAsync<bool>("confirm", $"Удалить номер № {room.RoomNumber}?");
+        if (!confirmed)
+            return;
+
+        var deleted = await _listState.RunAsync(() => Api.DeleteAsync($"api/rooms/{room.Id}"));
+        if (deleted)
+            await LoadAsync("Номер удалён.");
+    }
+}
