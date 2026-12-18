@@ -1,6 +1,6 @@
-﻿# Hotel — лабораторная работа № 4 «Генератор контрактов и gRPC»
+﻿# Hotel — лабораторные работы № 4–5 «gRPC и клиентское приложение»
 
-Курс «Разработка корпоративных приложений». REST API гостиницы на ASP.NET Core и .NET 10. Данные хранятся в PostgreSQL через Entity Framework Core. Отдельное приложение генерирует бронирования и передаёт их серверу потоковым методом gRPC. Сервер, генератор и PostgreSQL запускаются оркестратором Aspire.
+Курс «Разработка корпоративных приложений». REST API гостиницы на ASP.NET Core и .NET 10. Данные хранятся в PostgreSQL через Entity Framework Core. Отдельное приложение генерирует бронирования и передаёт их серверу потоковым методом gRPC. Клиентское приложение на Blazor WebAssembly обращается к REST API. PostgreSQL, API, генератор и клиент запускаются оркестратором Aspire.
 
 | Параметр | Значение |
 |---|---|
@@ -10,6 +10,7 @@
 | Предметная область | Гостиница |
 | База данных | PostgreSQL |
 | Шина обмена | gRPC (client streaming) |
+| Клиент | Blazor WebAssembly |
 [Задание курса](https://github.com/itsecd/enterprise-development).
 
 ## Состав решения
@@ -18,7 +19,7 @@
 Hotel/
 ├── Hotel.slnx
 ├── src/
-│   ├── Hotel.AppHost/                 # Aspire: PostgreSQL, API и генератор
+│   ├── Hotel.AppHost/                 # Aspire: PostgreSQL, API, генератор и клиент
 │   ├── Hotel.ServiceDefaults/         # health checks и OpenTelemetry для API
 │   ├── Hotel.Domain.Shared/           # общие перечисления, доступные Contracts
 │   ├── Hotel.Domain/                  # сущности и интерфейсы репозиториев
@@ -29,6 +30,10 @@ Hotel/
 │   │   └── Protos/hotel-booking.proto # protobuf-контракт gRPC
 │   ├── Hotel.Application/             # бизнес-логика и аналитика
 │   ├── Hotel.Infrastructure.EfCore/   # DbContext, EF Core, миграции, PostgreSQL-репозитории
+│   ├── Hotel.Client/                  # Blazor WebAssembly: интерфейс гостиницы
+│   │   ├── Pages/                     # обзор, клиенты, типы номеров, номера, бронирования и аналитика
+│   │   ├── Services/                  # HTTP-клиент REST API и обработка ошибок
+│   │   └── wwwroot/appsettings.json   # адрес API, доступный браузеру
 │   ├── Hotel.Api/
 │   │   ├── Controllers/               # REST API
 │   │   ├── Grpc/BookingImportGrpcService.cs # приём потока бронирований
@@ -77,15 +82,30 @@ Hotel/
 
 Существующие контроллеры, сервисы, DTO, EF Core-модели, миграции и аналитические запросы Lab2/Lab3 сохранены. REST API продолжает работать параллельно с gRPC endpoint.
 
+## Клиентское приложение (Lab5)
+
+`Hotel.Client` — отдельное приложение Blazor WebAssembly. Оно не содержит серверной бизнес-логики и обращается к существующему REST API через `HttpClient`. Проект ссылается на `Hotel.Contracts`, чтобы использовать те же DTO и перечисление `RoomCategory`.
+
+В клиенте доступны разделы:
+
+- обзор с количеством клиентов, номеров, типов номеров и бронирований;
+- CRUD для клиентов, типов номеров, номеров и бронирований;
+- аналитика: текущая занятость на выбранную дату, топ-5 бронируемых номеров, количество бронирований по каждому номеру, клиенты по категории номера и топ-5 клиентов по суммарной стоимости проживания.
+
+Blazor WebAssembly работает в браузере и не может получить переменные окружения Aspire. Поэтому адрес API хранится в `src/Hotel.Client/wwwroot/appsettings.json` (`ApiBaseUrl`). Он соответствует фиксированному HTTPS-порту API из `Hotel.Api/Properties/launchSettings.json`. Если порт API меняется, нужно обновить и `ApiBaseUrl`.
+
+Браузерный клиент и API имеют разные origin, поэтому API включает CORS только для HTTPS-origin клиента. AppHost передаёт этот origin через `Client__Origin`; разрешение не открывается для произвольных сайтов. Клиент запускается по HTTPS, чтобы браузер мог обращаться к HTTPS API без смешанного содержимого. Для локальной разработки должен быть доверен сертификат ASP.NET Core (`dotnet dev-certs https --trust`).
+
 ## Оркестрация Aspire
 
-`Hotel.AppHost` описывает три основных ресурса:
+`Hotel.AppHost` описывает следующие основные ресурсы:
 
 | Ресурс | Назначение |
 |---|---|
 | `postgres` / `hotel` | PostgreSQL-контейнер и база гостиницы; данные хранятся в Docker Volume |
 | `api` | ASP.NET Core REST API и gRPC endpoint |
 | `generator` | Отдельный процесс, генерирующий и передающий бронирования |
+| `client` | Blazor WebAssembly — пользовательский интерфейс гостиницы |
 
 Aspire передаёт API строку подключения PostgreSQL через `WithReference(database)` и ожидает готовности базы через `WaitFor(database)`. Генератор получает HTTPS endpoint API через конфигурацию `Grpc:ServerAddress` и запускается после готовности API. HTTPS endpoint API выведен напрямую, без прокси Aspire, чтобы использовать HTTP/2 для gRPC.
 
@@ -99,11 +119,11 @@ Aspire передаёт API строку подключения PostgreSQL че�
 2. Убедитесь, что Docker Desktop запущен.
 3. Выберите `Hotel.AppHost` как Startup Project.
 4. Выберите профиль `https` и нажмите F5.
-5. В Aspire Dashboard дождитесь готовности `postgres`, `hotel` и `api`. После этого запустится `generator`.
+5. В Aspire Dashboard дождитесь готовности `postgres`, `hotel` и `api`. После этого запускаются `generator` и `client`.
 
-Swagger REST API доступен по HTTPS endpoint ресурса `api` с путём `/swagger`. gRPC не отображается как REST endpoint в Swagger; он описан в `Protos/hotel-booking.proto`.
+Клиентское приложение доступно по HTTPS endpoint ресурса `client` (в локальном профиле — `https://localhost:3624`). Swagger REST API доступен по HTTPS endpoint ресурса `api` с путём `/swagger`. gRPC не отображается как REST endpoint в Swagger; он описан в `Protos/hotel-booking.proto`.
 
-В логах ресурса `generator` ожидаются сообщения о готовности gRPC-сервера, отправке заданного количества бронирований и итоговой сводке. В логах `api` отображаются полученные, сохранённые и отклонённые бронирования.
+В интерфейсе ресурса `client` доступны операции с данными гостиницы и аналитические отчёты. В логах ресурса `generator` ожидаются сообщения о готовности gRPC-сервера, отправке заданного количества бронирований и итоговой сводке. В логах `api` отображаются полученные, сохранённые и отклонённые бронирования.
 
 Для ручной проверки REST API используйте `src/Hotel.Api/Hotel.Api.http` или Swagger. Для проверки результата генератора выполните `GET /api/bookings` либо запросите количество строк в PostgreSQL:
 
