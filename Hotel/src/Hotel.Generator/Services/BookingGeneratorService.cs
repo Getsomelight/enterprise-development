@@ -97,7 +97,7 @@ public sealed class BookingGeneratorService(
     /// <summary>Передаёт все сгенерированные бронирования в одном клиентском потоке.</summary>
     private async Task SendBookingsAsync(CancellationToken cancellationToken)
     {
-        var startOffsetDays = Random.Shared.Next(30, 30000);
+        var bookings = BookingGenerator.Generate(_settings.TotalBookings);
         using var call = client.ImportBookings(cancellationToken: cancellationToken);
 
         logger.LogInformation(
@@ -106,9 +106,9 @@ public sealed class BookingGeneratorService(
             _settings.BatchSize,
             _settings.DelayBetweenBatchesSeconds);
 
-        for (var index = 0; index < _settings.TotalBookings; index++)
+        for (var index = 0; index < bookings.Count; index++)
         {
-            var contract = BookingGenerator.Generate(index, startOffsetDays);
+            var contract = bookings[index];
             await call.RequestStream.WriteAsync(contract);
 
             var sent = index + 1;
