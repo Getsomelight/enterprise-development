@@ -9,6 +9,7 @@
     <Project Path="src/Hotel.Application/Hotel.Application.csproj" />
     <Project Path="src/Hotel.Infrastructure.EfCore/Hotel.Infrastructure.EfCore.csproj" />
     <Project Path="src/Hotel.ServiceDefaults/Hotel.ServiceDefaults.csproj" />
+    <Project Path="src/Hotel.Client/Hotel.Client.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Hotel.Tests/Hotel.Tests.csproj" />
