@@ -2,6 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Hotel.Api\Hotel.Api.csproj" />
     <ProjectReference Include="..\Hotel.Generator\Hotel.Generator.csproj" />
+	<ProjectReference Include="..\Hotel.Client\Hotel.Client.csproj" />
   </ItemGroup>
 
 	<ItemGroup>
