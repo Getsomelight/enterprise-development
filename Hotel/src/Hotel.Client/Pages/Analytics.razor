@@ -31,8 +31,25 @@
         <div class="section-heading"><div><h2>Наиболее бронируемые номера</h2><p>Топ-5 по количеству бронирований.</p></div></div>
         @if (_mostBooked is not null)
         {
-            @if (_mostBooked.Count == 0) { <div class="empty-state">Данных пока нет.</div> }
-            else { <div class="ranking-list">@foreach (var item in _mostBooked) { <div class="ranking-row"><span >@(_mostBooked.IndexOf(item) + 1)</span><b>№ @item.RoomNumber</b><span class="ranking-value">@item.BookingCount</span><small>бронир.</small></div> }</div> }
+            @if (_mostBooked.Count == 0)
+            {
+                <div class="empty-state">Данных пока нет.</div>
+            }
+            else
+            {
+                <div class="ranking-list">
+                    @for (var index = 0; index < _mostBooked.Count; index++)
+                    {
+                        var item = _mostBooked[index];
+                        <div class="ranking-row">
+                            <span>@(index + 1)</span>
+                            <b>№ @item.RoomNumber</b>
+                            <span class="ranking-value">@item.BookingCount</span>
+                            <small>брониров.</small>
+                        </div>
+                    }
+                </div>
+            }
         }
     </section>
     <section class="panel">
