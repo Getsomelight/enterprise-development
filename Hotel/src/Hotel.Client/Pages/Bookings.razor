@@ -24,10 +24,13 @@
             <DataAnnotationsValidator />
             <div class="form-grid">
                 <label class="field"><span>Клиент</span><InputSelect class="field-input" @bind-Value="_model.ClientId">
-                    @foreach (var client in _clients ?? new List<ClientDto>()) { <option value="@client.Id">@client.FullName</option> }
+                    @foreach (var client in _clients ?? [])
+                    {
+                        <option value="@client.Id">@client.FullName</option>
+                    }
                 </InputSelect><ValidationMessage For="() => _model.ClientId" /></label>
                 <label class="field"><span>Номер</span><InputSelect class="field-input" @bind-Value="_model.RoomId">
-                    @foreach (var room in _rooms ?? new List<RoomDto>()) { <option value="@room.Id">№ @room.RoomNumber — @DisplayFormat.Category(room.Type.Category)</option> }
+                    @foreach (var room in _rooms ?? []) { <option value="@room.Id">№ @room.RoomNumber — @DisplayFormat.Category(room.Type.Category)</option> }
                 </InputSelect><ValidationMessage For="() => _model.RoomId" /></label>
                 <label class="field"><span>Дата заезда</span><InputDate class="field-input" @bind-Value="_model.CheckInDate" /><ValidationMessage For="() => _model.CheckInDate" /></label>
                 <label class="field"><span>Количество суток</span><InputNumber class="field-input" @bind-Value="_model.Nights" /><ValidationMessage For="() => _model.Nights" /></label>
