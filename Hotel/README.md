@@ -96,6 +96,28 @@ Blazor WebAssembly работает в браузере и не может по�
 
 Браузерный клиент и API имеют разные origin, поэтому API включает CORS только для HTTPS-origin клиента. AppHost передаёт этот origin через `Client__Origin`; разрешение не открывается для произвольных сайтов. Клиент запускается по HTTPS, чтобы браузер мог обращаться к HTTPS API без смешанного содержимого. Для локальной разработки должен быть доверен сертификат ASP.NET Core (`dotnet dev-certs https --trust`).
 
+### Aspire
+
+![Панель Aspire Dashboard](screenshots/Aspire.png)
+
+### Клиентское приложение
+
+![Главная страница Hotel](screenshots/Hotel_main_page.png)
+
+![Страница клиентов](screenshots/Hotel_clients_page.png)
+
+![Страница типов номеров](screenshots/Hotel_room-types_page.png)
+
+![Страница номеров](screenshots/Hotel_rooms_page.png)
+
+![Страница бронирований](screenshots/Hotel_booking_page.png)
+
+### Аналитика
+
+![Аналитика — часть 1](screenshots/Hotel_analytics_page1.png)
+
+![Аналитика — часть 2](screenshots/Hotel_analytics_page2.png)
+
 ## Оркестрация Aspire
 
 `Hotel.AppHost` описывает следующие основные ресурсы:
