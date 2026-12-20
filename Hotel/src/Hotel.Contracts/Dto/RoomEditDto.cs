@@ -10,7 +10,7 @@ public class RoomEditDto
     /// <summary>
     /// Номер комнаты
     /// </summary>
-    [Required, MaxLength(20)]
+    [Required, MaxLength(10)]
     public required string RoomNumber { get; set; }
 
     /// <summary>

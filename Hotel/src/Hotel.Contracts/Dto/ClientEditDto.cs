@@ -10,7 +10,7 @@ public class ClientEditDto
     /// <summary>
     /// Номер паспорта
     /// </summary>
-    [Required, MaxLength(30)]
+    [Required, MaxLength(20)]
     public required string PassportNumber { get; set; }
 
     /// <summary>
