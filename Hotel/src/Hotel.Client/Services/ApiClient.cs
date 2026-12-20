@@ -22,7 +22,14 @@ public sealed class ApiClient(HttpClient httpClient)
         }
         catch (JsonException exception)
         {
-            throw new ApiException("Не удалось прочитать ответ сервера.", response.StatusCode, exception);
+            throw new ApiException("Сервер вернул некорректный JSON.", response.StatusCode, exception);
+        }
+        catch (NotSupportedException exception)
+        {
+            throw new ApiException(
+                "Сервер вернул ответ в неподдерживаемом формате. Ожидался JSON.",
+                response.StatusCode,
+                exception);
         }
     }
 
@@ -85,7 +92,11 @@ public sealed class ApiClient(HttpClient httpClient)
         }
         catch (JsonException)
         {
-            return defaultMessage;
+            return $"{defaultMessage} Не удалось прочитать JSON с описанием ошибки.";
+        }
+        catch (NotSupportedException)
+        {
+            return $"{defaultMessage} Ответ сервера имеет неподдерживаемый формат.";
         }
 
         if (problem?.Errors is { Count: > 0 } errors)
